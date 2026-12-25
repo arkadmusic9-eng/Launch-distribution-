@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" fill="#222427"/>
+  <rect x="48" y="48" width="416" height="416" stroke="#3C4046" stroke-width="6"/>
+  <rect x="48" y="48" width="128" height="16" fill="#D7192A"/>
+  <text x="256" y="252" text-anchor="middle" fill="#FFFFFF" font-family="Arial Narrow, sans-serif" font-weight="700" font-size="146" letter-spacing="8">SOTA</text>
+  <rect x="148" y="282" width="216" height="6" fill="#D7192A"/>
+  <text x="256" y="378" text-anchor="middle" fill="#D7192A" font-family="Arial Narrow, sans-serif" font-weight="700" font-size="112" letter-spacing="18">325</text>
+</svg>

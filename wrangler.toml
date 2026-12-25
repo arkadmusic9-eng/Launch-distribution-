@@ -1,0 +1,20 @@
+# SOTA 325 — Cloudflare Pages + Workers + Turso + R2 Deployment
+# 100% independent of Google Cloud Run (runs on Cloudflare's free tier).
+name = "sota-325"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "dist"
+
+# Private Cloudflare R2 storage bucket (10 GB/month free, zero egress fees)
+[[r2_buckets]]
+binding = "SOTA_MEDIA_BUCKET"
+bucket_name = "sota-325-private-media"
+
+# Set these secrets in Cloudflare Pages dashboard (Settings -> Environment variables -> Encrypted)
+# OR via CLI: npx wrangler pages secret put <NAME> --project-name sota-325
+#
+#   TURSO_DATABASE_URL           (e.g. libsql://sota325-yourname.turso.io)
+#   TURSO_AUTH_TOKEN             (from `turso db tokens create sota325`)
+#   SOTA_SESSION_SECRET          (random 32+ character string)
+#   SOTA_PRIMARY_ADMIN_EMAIL     (optional override for owner email)
+#   SOTA_PRIMARY_ADMIN_PASSCODE  (optional override for owner password)

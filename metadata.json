@@ -1,0 +1,6 @@
+{
+  "name": "SOTA 325",
+  "description": "GET HEARD. GET PAID. Music distribution and artist services platform engineered for speed, built for reliability, and designed for predictability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
