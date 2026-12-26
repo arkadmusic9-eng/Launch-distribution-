@@ -1,49 +1,37 @@
-# SOTA 325 — Free-Tier Cloudflare Pages + Turso + R2 Deployment Guide
+# SOTA 325 — Free-Tier Cloudflare Pages + Turso + R2 Launch Checklist
 
-**Important:** Do **not** deploy or publish this application to Google Cloud Run.
-The temporary `*.run.app` URL inside Google AI Studio is only the built-in editor preview sandbox while you build—your real live platform deploys directly to **Cloudflare Pages** on a free `*.pages.dev` address with **Turso Cloud** and **Cloudflare R2** so you avoid Google Cloud Run billing.
+Do **not** use Google AI Studio's **Publish** button (it deploys to Google Cloud Run). Everything needed to deploy independently on free tiers is already built into this repository (`functions/api/[[path]].ts` has full 1:1 API parity with `server.ts` and creates all Turso database tables automatically on first request).
 
----
+## 1. Export This Project to GitHub
+Click the **GitHub** button in Google AI Studio and push the project to a new repository.
 
-## Step 1: Create Your Free Turso Database (SQLite/LibSQL)
-1. Sign up free at **turso.tech** (Starter free tier).
+## 2. Create Free Turso Cloud Database
+1. Sign up free at **turso.tech**.
 2. Create a database named `sota325`.
-3. Copy your **Database URL** (`libsql://sota325-...turso.io`) and generate an **Auth Token**.
+3. Copy your **Database URL** (`libsql://...`) and generate an **Auth Token**.
 
-## Step 2: Create Your Free Cloudflare R2 Bucket
+## 3. Create Free Cloudflare Account & Private R2 Bucket
 1. Sign up free at **cloudflare.com**.
-2. Go to **R2 Object Storage** → **Create bucket** → name it `sota-325-private-media` (keep it **private** — do not enable public access).
-   - Free tier includes 10 GB storage/month and zero egress fees.
+2. Open **R2 Object Storage → Create bucket** → name it `sota-325-private-media` (keep public access **off**).
 
-## Step 3: Deploy Frontend + API Worker to Cloudflare Pages (`*.pages.dev`)
-From the project folder (or by connecting your GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**):
-- **Build command:** `npm run build`
-- **Build output directory:** `dist`
-- **Functions directory:** `functions/` (detected automatically — uses `functions/api/[[path]].ts`!)
-- Or run via CLI:
-  ```bash
-  npm run deploy:cloudflare
-  ```
+## 4. Deploy on Cloudflare Pages (Free `*.pages.dev` URL)
+1. Go to **Workers & Pages → Create → Pages → Connect to Git**.
+2. Pick your exported GitHub repo.
+3. Build settings:
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+   - *(Cloudflare automatically detects `functions/api/[[path]].ts`.)*
+4. Click **Save and Deploy**.
 
-## Step 4: Bind R2 & Add Encrypted Secrets in Cloudflare Pages
-In **Cloudflare Dashboard → Pages → `sota-325` → Settings**:
-1. Under **Functions → R2 bucket bindings**, add:
-   - Variable name: `SOTA_MEDIA_BUCKET`
-   - Bucket: `sota-325-private-media`
-2. Under **Environment variables (Encrypted / Secrets)**, add:
-   - `TURSO_DATABASE_URL` = your `libsql://...` URL
-   - `TURSO_AUTH_TOKEN` = your Turso auth token
-   - `SOTA_SESSION_SECRET` = a long random string
-   - *(Optional)* `SOTA_PRIMARY_ADMIN_EMAIL` & `SOTA_PRIMARY_ADMIN_PASSCODE`
+## 5. Attach R2 & Secrets
+In **Pages → `sota-325` → Settings**:
+- **Functions → R2 bucket bindings:** variable name `SOTA_MEDIA_BUCKET` → bucket `sota-325-private-media`.
+- **Environment variables (Encrypted / Secrets):**
+  - `TURSO_DATABASE_URL`
+  - `TURSO_AUTH_TOKEN`
+  - `SOTA_SESSION_SECRET` (random 32+ character string)
+  - *(Optional)* `SOTA_PRIMARY_ADMIN_EMAIL` and `SOTA_PRIMARY_ADMIN_PASSCODE`
+- Trigger one quick redeploy so secrets and the R2 binding take effect.
 
-## Step 5: Open Your Free Live Address
-Your site is live at `https://sota-325.pages.dev` — no domain purchase or Google Cloud Run required.
-Open **Sign In → First-Run Setup: Claim Primary Admin Account** to create your owner account (locks permanently once claimed).
-
-## Step 6: Note on Route Coverage Between Local Preview & Edge Worker
-- The full local development server (`server.ts`) implements **every** SOTA 325 feature against Turso/LibSQL (`@libsql/client`) and a private R2-compatible vault.
-- `functions/api/[[path]].ts` provides the native Cloudflare Pages Functions entry point for production auth, public bootstrap, R2 resumable chunk uploads, signed private file streaming, ZIP bundle downloads, notifications, and Admin overview/storage telemetry directly on Cloudflare's free edge runtime. Extend additional endpoints in that file as needed when rolling out full edge-only workflows.
-
-## Step 7: Cost Guardrails
-- Stay within free quotas: Cloudflare Pages (unlimited static bandwidth, generous free Worker requests), Cloudflare R2 (10 GB free), and Turso Starter (free tier).
-- Never enable paid add-ons or custom domains until you approve the spend.
+## 6. Go Live & Claim Admin
+Open your free `https://<project>.pages.dev` address, click **Sign In → First-Run Setup: Claim Primary Admin Account**, and create your owner account (it locks permanently once claimed).
